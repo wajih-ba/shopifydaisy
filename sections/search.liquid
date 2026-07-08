@@ -1,0 +1,127 @@
+<section class="editorial-section full-width search-page" data-reveal>
+  <div class="section-shell">
+    <header class="search-page__header">
+      <p class="eyebrow">Search</p>
+      <h1 class="section-heading">{{ 'search.title' | t }}</h1>
+
+      <form action="{{ routes.search_url }}" method="get" role="search" class="search-page__form">
+        <label class="visually-hidden" for="SearchInput">{{ 'search.placeholder' | t }}</label>
+        <input id="SearchInput" type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'search.placeholder' | t }}">
+        <input type="hidden" name="type" value="product,article,page">
+        {% render 'button', label: 'Search', type: 'submit' %}
+      </form>
+    </header>
+
+    {% if search.performed %}
+      {% if search.results_count == 0 %}
+        <p class="section-copy">{{ 'search.no_results_html' | t: terms: search.terms }}</p>
+      {% else %}
+        <p class="section-copy">{{ 'search.results_for_html' | t: terms: search.terms, count: search.results_count }}</p>
+
+        <div class="search-page__results">
+          {% paginate search.results by 12 %}
+            {% for result in search.results %}
+              {% case result.object_type %}
+                {% when 'product' %}
+                  {% render 'product-card', product: result, quick_add: false %}
+                {% when 'article' %}
+                  <article class="journal-card">
+                    <a class="journal-card__media media-zoom" href="{{ result.url }}">
+                      {% assign featured_image = result.image | default: result.featured_image %}
+                      {% if featured_image != blank %}
+                        {{
+                          featured_image
+                          | image_url: width: 1200
+                          | image_tag:
+                            loading: 'lazy',
+                            widths: '360, 540, 720, 960, 1200',
+                            class: 'journal-card__image',
+                            alt: featured_image.alt
+                        }}
+                      {% endif %}
+                    </a>
+                    <div class="journal-card__content">
+                      <p class="journal-card__meta">{{ result.published_at | date: '%b %d, %Y' }}</p>
+                      <h2 class="journal-card__title"><a href="{{ result.url }}">{{ result.title }}</a></h2>
+                      <p class="section-copy">{{ result.excerpt_or_content | strip_html | truncate: 130 }}</p>
+                    </div>
+                  </article>
+                {% else %}
+                  <article class="collection-card">
+                    <a class="collection-card__media media-zoom" href="{{ result.url }}">
+                      {% assign featured_image = result.image | default: result.featured_image %}
+                      {% if featured_image != blank %}
+                        {{
+                          featured_image
+                          | image_url: width: 1200
+                          | image_tag:
+                            loading: 'lazy',
+                            widths: '360, 540, 720, 960, 1200',
+                            class: 'collection-card__image',
+                            alt: featured_image.alt
+                        }}
+                      {% endif %}
+                    </a>
+                    <div class="collection-card__content">
+                      <h2 class="collection-card__title"><a href="{{ result.url }}">{{ result.title }}</a></h2>
+                      <p class="section-copy">{{ result.content | strip_html | truncate: 130 }}</p>
+                    </div>
+                  </article>
+              {% endcase %}
+            {% endfor %}
+
+            {% if paginate.pages > 1 %}
+              <div class="search-page__pagination">{{ paginate | default_pagination }}</div>
+            {% endif %}
+          {% endpaginate %}
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .search-page__header {
+    display: grid;
+    gap: 1rem;
+    max-width: 40rem;
+    margin-bottom: 2rem;
+  }
+
+  .search-page__form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.75rem;
+  }
+
+  .search-page__results {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .search-page__pagination {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 990px) {
+    .search-page__results {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 720px) {
+    .search-page__form,
+    .search-page__results {
+      grid-template-columns: 1fr;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Search",
+  "settings": []
+}
+{% endschema %}

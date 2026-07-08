@@ -1,0 +1,149 @@
+<section class="editorial-section full-width cart-page" data-reveal>
+  <div class="section-shell cart-page__layout">
+    <header class="cart-page__header">
+      <p class="eyebrow">Cart</p>
+      <h1 class="section-heading">{{ 'cart.title' | t }}</h1>
+    </header>
+
+    {% if cart.item_count == 0 %}
+      <p class="section-copy">Your cart is empty.</p>
+      {% render 'button', label: 'Continue shopping', href: routes.all_products_collection_url, style: 'secondary' %}
+    {% else %}
+      <form action="{{ routes.cart_url }}" method="post" class="cart-page__form">
+        <div class="cart-page__items">
+          {% for item in cart.items %}
+            <article class="cart-item">
+              <a class="cart-item__image media-zoom" href="{{ item.url }}">
+                {% if item.image != blank %}
+                  {{ item.image | image_url: width: 480 | image_tag: loading: 'lazy', widths: '180, 240, 360, 480', class: 'cart-item__thumb', alt: item.image.alt }}
+                {% endif %}
+              </a>
+
+              <div class="cart-item__content">
+                <div>
+                  <h2 class="cart-item__title"><a href="{{ item.url }}">{{ item.product.title }}</a></h2>
+                  {% unless item.product.has_only_default_variant %}
+                    <p class="muted">{{ item.variant.title }}</p>
+                  {% endunless %}
+                  <p class="price">{{ item.final_line_price | money }}</p>
+                </div>
+
+                <div class="cart-item__controls">
+                  <label class="visually-hidden" for="Updates-{{ item.key }}">Quantity</label>
+                  <input id="Updates-{{ item.key }}" type="number" name="updates[]" value="{{ item.quantity }}" min="0">
+                  <a href="{{ item.url_to_remove }}">{{ 'cart.remove' | t }}</a>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+
+        <aside class="cart-page__summary">
+          <div>
+            <p class="site-footer__heading">Order summary</p>
+            <p class="price">{{ cart.total_price | money }}</p>
+            <p class="section-copy">Shipping and taxes are calculated at checkout.</p>
+          </div>
+
+          <div class="cart-page__actions">
+            {% render 'button', label: 'Update cart', type: 'submit', style: 'secondary' %}
+            <button class="btn btn--primary" type="submit" name="checkout">{{ 'cart.checkout' | t }}</button>
+          </div>
+        </aside>
+      </form>
+    {% endif %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .cart-page__layout {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .cart-page__form {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .cart-page__items,
+  .cart-page__summary {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .cart-item {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.48);
+    border: 1px solid rgba(26, 26, 26, 0.08);
+    border-radius: 1.25rem;
+  }
+
+  .cart-item__image {
+    aspect-ratio: 4 / 5;
+    border-radius: 1rem;
+    overflow: hidden;
+    background: var(--color-surface);
+  }
+
+  .cart-item__thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .cart-item__content {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .cart-item__title {
+    font-family: var(--font-primary--family);
+    font-size: 1.35rem;
+    letter-spacing: -0.03em;
+  }
+
+  .cart-item__controls {
+    display: grid;
+    justify-items: end;
+    gap: 0.75rem;
+    align-content: space-between;
+  }
+
+  .cart-page__summary {
+    position: sticky;
+    top: calc(var(--header-height) + 1.5rem);
+    padding: 1.25rem;
+    border-radius: 1.5rem;
+    background: rgba(255, 255, 255, 0.52);
+    border: 1px solid rgba(26, 26, 26, 0.08);
+  }
+
+  .cart-page__actions {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 900px) {
+    .cart-page__form {
+      grid-template-columns: 1fr;
+    }
+
+    .cart-page__summary {
+      position: static;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Cart",
+  "settings": []
+}
+{% endschema %}

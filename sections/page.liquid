@@ -1,0 +1,28 @@
+<section class="editorial-section full-width" data-reveal>
+  <div class="section-shell page-content">
+    <p class="eyebrow">{{ section.settings.eyebrow }}</p>
+    <h1 class="section-heading">{{ page.title }}</h1>
+    <div class="page-content__body section-copy">{{ page.content }}</div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .page-content {
+    display: grid;
+    gap: 1rem;
+    max-width: 50rem;
+  }
+
+  .page-content__body :is(p, ul, ol) + :is(p, ul, ol) {
+    margin-top: 1rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Page",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Editorial page" }
+  ]
+}
+{% endschema %}

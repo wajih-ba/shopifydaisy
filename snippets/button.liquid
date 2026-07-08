@@ -1,0 +1,25 @@
+{% liquid
+  assign button_class = 'btn'
+  if style == 'secondary'
+    assign button_class = button_class | append: ' btn--secondary'
+  elsif style == 'ghost'
+    assign button_class = button_class | append: ' btn--ghost'
+  else
+    assign button_class = button_class | append: ' btn--primary'
+  endif
+
+  if href
+    assign tag = 'a'
+  else
+    assign tag = 'button'
+  endif
+%}
+
+<{{ tag }}
+  class="{{ button_class }} {{ class }}"
+  {% if href %}href="{{ href }}"{% endif %}
+  {% if type and tag == 'button' %}type="{{ type }}"{% endif %}
+  {% if attributes %}{{ attributes }}{% endif %}
+>
+  {{ label }}
+</{{ tag }}>

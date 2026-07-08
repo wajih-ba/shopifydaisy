@@ -1,0 +1,74 @@
+<header class="site-header" data-site-header>
+  <div class="site-header__inner page-shell">
+    <div class="site-header__brand">
+      <a class="site-header__logo" href="{{ routes.root_url }}" aria-label="{{ shop.name }}">
+        {{ shop.name }}
+      </a>
+    </div>
+
+    <nav class="site-header__nav" aria-label="Main navigation">
+      <div class="site-header__menu">
+        {% for link in section.settings.menu.links %}
+          <a href="{{ link.url }}">{{ link.title }}</a>
+        {% endfor %}
+      </div>
+
+      <div class="site-header__actions">
+        <a class="site-header__action" href="{{ routes.search_url }}" aria-label="Search">
+          <svg class="site-header__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="5.5" stroke="currentColor" stroke-width="1.5"></circle>
+            <path d="M15.5 15.5 20 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+          </svg>
+          <span class="visually-hidden">Search</span>
+        </a>
+
+        {% if shop.customer_accounts_enabled %}
+          <a class="site-header__action" href="{{ routes.account_url }}" aria-label="Account">
+            {{ 'icon-account.svg' | inline_asset_content }}
+            <span class="visually-hidden">Account</span>
+          </a>
+        {% endif %}
+
+        <button class="site-header__action site-header__action--button" type="button" aria-label="Cart" aria-controls="CartDrawer" data-cart-drawer-open>
+          {% render 'icon-cart' %}
+          <span class="visually-hidden">Cart</span>
+          {% if cart.item_count > 0 %}
+            <span class="site-header__cart-count">{{ cart.item_count }}</span>
+          {% endif %}
+        </button>
+      </div>
+    </nav>
+
+    <details class="site-header__drawer">
+      <summary class="site-header__toggle btn btn--ghost" aria-label="Open menu">Menu</summary>
+      <div class="site-header__drawer-panel">
+        <nav aria-label="Mobile navigation">
+          {% for link in section.settings.menu.links %}
+            <a href="{{ link.url }}" data-close-drawer>{{ link.title }}</a>
+          {% endfor %}
+        </nav>
+
+        <div class="site-header__actions">
+          <a class="site-header__action" href="{{ routes.search_url }}">Search</a>
+          {% if shop.customer_accounts_enabled %}
+            <a class="site-header__action" href="{{ routes.account_url }}">Account</a>
+          {% endif %}
+          <button class="site-header__action site-header__action--button" type="button" aria-controls="CartDrawer" data-cart-drawer-open>Cart</button>
+        </div>
+      </div>
+    </details>
+  </div>
+</header>
+
+{% schema %}
+{
+  "name": "Premium header",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Navigation menu"
+    }
+  ]
+}
+{% endschema %}

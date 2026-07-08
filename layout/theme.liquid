@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    {% # Inlined CSS Variables %}
+    {% render 'css-variables' %}
+
+    {% comment %}
+      Font preloading:
+      1. Preconnect to font CDN for faster connection
+      2. Preload only the critical font variant (base weight)
+      3. Additional variants load on-demand via @font-face
+    {% endcomment %}
+    {% unless settings.type_primary_font.system? %}
+      <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+
+      {% comment %} Preload the base font variant for initial page render {% endcomment %}
+      {{ settings.type_primary_font | font_url | preload_tag: as: 'font', crossorigin: 'anonymous' }}
+    {% endunless %}
+
+    {% # Load and preload the critical CSS %}
+    {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
+    {{ 'theme.css' | asset_url | stylesheet_tag }}
+
+    <link rel="icon" type="image/svg+xml" href="{{ 'favicon.svg' | asset_url }}">
+    <link rel="apple-touch-icon" href="{{ 'favicon.svg' | asset_url }}">
+
+    {% # Social, title, etc. %}
+    {% render 'meta-tags' %}
+
+    {{ content_for_header }}
+  </head>
+
+  <body class="page-{{ request.page_type }}">
+    <a class="skip-link" href="#MainContent">Skip to content</a>
+
+    {% sections 'header-group' %}
+
+    <main id="MainContent" class="main-content" role="main">
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+
+    <div id="CartDrawer" class="cart-drawer" aria-hidden="true" hidden>
+      <div class="cart-drawer__backdrop" data-cart-drawer-close></div>
+      <aside class="cart-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="CartDrawerTitle">
+        <div class="cart-drawer__header">
+          <div>
+            <p class="eyebrow">Shopping bag</p>
+            <h2 id="CartDrawerTitle" class="cart-drawer__title">{{ 'cart.title' | t }}</h2>
+          </div>
+          <button class="cart-drawer__close" type="button" aria-label="Close cart" data-cart-drawer-close>Close</button>
+        </div>
+
+        {% if cart.item_count > 0 %}
+          <div class="cart-drawer__items">
+            {% for item in cart.items %}
+              <article class="cart-drawer__item">
+                <a class="cart-drawer__media media-zoom" href="{{ item.url }}">
+                  {% if item.image != blank %}
+                    {{ item.image | image_url: width: 300 | image_tag: loading: 'lazy', widths: '120, 180, 240, 300', class: 'cart-drawer__image', alt: item.image.alt }}
+                  {% endif %}
+                </a>
+
+                <div class="cart-drawer__content">
+                  <div>
+                    <h3 class="cart-drawer__item-title"><a href="{{ item.url }}">{{ item.product.title }}</a></h3>
+                    <p class="muted">{{ item.variant.title }}</p>
+                    <p class="price">{{ item.final_line_price | money }}</p>
+                  </div>
+                  <div class="cart-drawer__quantity">
+                    <span class="muted">Qty {{ item.quantity }}</span>
+                  </div>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+
+          <div class="cart-drawer__footer">
+            <div class="cart-drawer__summary">
+              <span class="muted">Subtotal</span>
+              <strong>{{ cart.total_price | money }}</strong>
+            </div>
+            <div class="cart-drawer__actions">
+              <a class="btn btn--secondary" href="{{ routes.cart_url }}">View cart</a>
+              <form action="{{ routes.cart_url }}" method="post">
+                <button class="btn btn--primary" type="submit" name="checkout">Checkout</button>
+              </form>
+            </div>
+          </div>
+        {% else %}
+          <div class="cart-drawer__empty">
+            <p class="section-copy">Your bag is currently empty.</p>
+            <a class="btn btn--primary" href="{{ routes.all_products_collection_url }}">Start shopping</a>
+          </div>
+        {% endif %}
+      </aside>
+    </div>
+
+    <script src="{{ 'animations.js' | asset_url }}" defer></script>
+  </body>
+</html>

@@ -1,0 +1,150 @@
+<article class="editorial-section full-width article-page" data-reveal>
+  <div class="section-shell article-page__layout">
+    <header class="article-page__header">
+      {% if article.image != blank %}
+        <div class="article-page__hero media-zoom">
+          {{
+            article.image
+            | image_url: width: 2200
+            | image_tag:
+              loading: 'eager',
+              fetchpriority: 'high',
+              widths: '720, 960, 1200, 1600, 2200',
+              class: 'article-page__image',
+              alt: article.image.alt
+          }}
+        </div>
+      {% endif %}
+
+      <div class="article-page__meta">
+        <p class="eyebrow">{{ blog.title }}</p>
+        <h1 class="section-heading">{{ article.title }}</h1>
+        <p class="muted">{{ article.published_at | date: '%B %d, %Y' }} · {{ article.author }}</p>
+      </div>
+    </header>
+
+    <div class="article-page__content section-copy">
+      {{ article.content }}
+    </div>
+
+    {% if blog.comments_enabled? %}
+      <section class="article-page__comments">
+        <h2 class="article-page__section-title">{{ 'blog.article_comments' | t }}</h2>
+
+        {% paginate article.comments by 10 %}
+          <div class="article-page__comment-list">
+            {% for comment in article.comments %}
+              <article class="article-page__comment">
+                <p class="article-page__comment-author">{{ comment.author }}</p>
+                <p class="muted">{{ comment.created_at | date: '%B %d, %Y' }}</p>
+                <div class="section-copy">{{ comment.content }}</div>
+              </article>
+            {% endfor %}
+          </div>
+
+          {{ paginate | default_pagination: anchor: 'comments' }}
+        {% endpaginate %}
+
+        {% form 'new_comment', article, class: 'article-page__comment-form' %}
+          <h3 class="article-page__section-title">{{ 'blog.comment_form_title' | t }}</h3>
+          {{ form.errors | default_errors }}
+
+          <div class="form-grid">
+            <div class="field-group">
+              <label for="CommentAuthor">{{ 'blog.comment_form_name' | t }}</label>
+              <input type="text" name="comment[author]" id="CommentAuthor" value="{{ form.author }}" required>
+            </div>
+
+            <div class="field-group">
+              <label for="CommentEmail">{{ 'blog.comment_form_email' | t }}</label>
+              <input type="email" name="comment[email]" id="CommentEmail" value="{{ form.email }}" required>
+            </div>
+
+            <div class="field-group">
+              <label for="CommentBody">{{ 'blog.comment_form_body' | t }}</label>
+              <textarea name="comment[body]" id="CommentBody" rows="6" required>{{ form.body }}</textarea>
+            </div>
+          </div>
+
+          {% render 'button', label: 'Post comment', type: 'submit' %}
+        {% endform %}
+      </section>
+    {% endif %}
+  </div>
+</article>
+
+{% stylesheet %}
+  .article-page__layout {
+    display: grid;
+    gap: clamp(1.75rem, 4vw, 3rem);
+    max-width: 52rem;
+  }
+
+  .article-page__hero {
+    aspect-ratio: 16 / 10;
+    border-radius: 2rem;
+    overflow: hidden;
+    background: var(--color-surface);
+  }
+
+  .article-page__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .article-page__meta {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .article-page__content {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .article-page__content :is(p, ul, ol) + :is(p, ul, ol) {
+    margin-top: 1rem;
+  }
+
+  .article-page__comments {
+    display: grid;
+    gap: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(26, 26, 26, 0.08);
+  }
+
+  .article-page__section-title {
+    font-family: var(--font-primary--family);
+    font-size: 1.5rem;
+    letter-spacing: -0.03em;
+  }
+
+  .article-page__comment-list {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .article-page__comment {
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(26, 26, 26, 0.08);
+  }
+
+  .article-page__comment-author {
+    font-family: var(--font-primary--family);
+    font-size: 1.2rem;
+  }
+
+  .article-page__comment-form {
+    display: grid;
+    gap: 1rem;
+    padding-top: 1rem;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Article",
+  "settings": []
+}
+{% endschema %}

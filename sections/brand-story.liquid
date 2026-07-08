@@ -1,0 +1,101 @@
+{% liquid
+  assign media_side = section.settings.image_position
+%}
+
+<section class="editorial-section full-width" data-reveal>
+  <div class="section-shell brand-story brand-story--{{ media_side }}">
+    <div class="brand-story__media media-zoom">
+      {% if section.settings.image != blank %}
+        {{
+          section.settings.image
+          | image_url: width: 1800
+          | image_tag:
+            loading: 'lazy',
+            widths: '540, 720, 900, 1200, 1800',
+            class: 'brand-story__image',
+            alt: section.settings.image.alt
+        }}
+      {% endif %}
+    </div>
+
+    <div class="brand-story__content">
+      {% if section.settings.eyebrow != blank %}
+        <p class="eyebrow">{{ section.settings.eyebrow }}</p>
+      {% endif %}
+      <h2 class="section-heading">{{ section.settings.heading }}</h2>
+      <div class="brand-story__body section-copy">{{ section.settings.content }}</div>
+      {% if section.settings.button_label != blank and section.settings.button_link != blank %}
+        {% render 'button', label: section.settings.button_label, href: section.settings.button_link, style: 'secondary' %}
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .brand-story {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 4rem);
+  }
+
+  .brand-story--right .brand-story__media {
+    order: 2;
+  }
+
+  .brand-story__media {
+    aspect-ratio: 4 / 5;
+    background: var(--color-surface);
+  }
+
+  .brand-story__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .brand-story__content {
+    display: grid;
+    gap: 1rem;
+    max-width: 30rem;
+  }
+
+  .brand-story__body :is(p, ul, ol) + :is(p, ul, ol) {
+    margin-top: 1rem;
+  }
+
+  @media (max-width: 900px) {
+    .brand-story,
+    .brand-story--right .brand-story__media {
+      order: initial;
+      grid-template-columns: 1fr;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Brand story",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "About DaisyXO" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Editorial dressing for modern living" },
+    { "type": "richtext", "id": "content", "label": "Content", "default": "<p>DaisyXO blends feminine tailoring, understated luxury, and soft statement design into a wardrobe that feels elevated yet effortless.</p><p>Each drop is curated with boutique intimacy, visual storytelling, and a focus on pieces that move naturally between day and night.</p>" },
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image position",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Learn more" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "presets": [
+    { "name": "Brand story" }
+  ]
+}
+{% endschema %}

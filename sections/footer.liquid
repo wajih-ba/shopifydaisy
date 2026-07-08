@@ -1,0 +1,87 @@
+<footer class="site-footer">
+  <div class="site-footer__grid section-shell">
+    <div>
+      <a class="site-footer__title" href="{{ routes.root_url }}">{{ shop.name }}</a>
+      <p class="section-copy" style="margin-top: 1rem; max-width: 28rem;">
+        Premium lifestyle essentials designed with an editorial point of view and a boutique shopping experience.
+      </p>
+    </div>
+
+    <div>
+      <p class="site-footer__heading">Navigation</p>
+      <div class="site-footer__links">
+        {% for link in section.settings.navigation_menu.links %}
+          <a href="{{ link.url }}">{{ link.title }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div>
+      <p class="site-footer__heading">Customer Care</p>
+      <div class="site-footer__policies">
+        {% for link in section.settings.customer_care_menu.links %}
+          <a href="{{ link.url }}">{{ link.title }}</a>
+        {% endfor %}
+        {% if shop.policies.privacy_policy != blank %}
+          <a href="{{ shop.policies.privacy_policy.url }}">Privacy Policy</a>
+        {% endif %}
+        {% if shop.policies.terms_of_service != blank %}
+          <a href="{{ shop.policies.terms_of_service.url }}">Terms &amp; Conditions</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="site-footer__newsletter">
+      <div>
+        <p class="site-footer__heading">Newsletter</p>
+        <p class="section-copy">Join the DaisyXO community for new drops, styling notes, and private edits.</p>
+      </div>
+
+      {% form 'customer', class: 'site-footer__newsletter-form' %}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        <label class="visually-hidden" for="FooterEmail">Email</label>
+        <input id="FooterEmail" type="email" name="contact[email]" placeholder="Email address" required>
+        {% render 'button', label: 'Subscribe', type: 'submit', class: 'site-footer__submit' %}
+      {% endform %}
+    </div>
+
+    {% if section.settings.social_menu != blank %}
+      <div>
+        <p class="site-footer__heading">Social</p>
+        <div class="site-footer__social">
+          {% for link in section.settings.social_menu.links %}
+            <a href="{{ link.url }}" aria-label="{{ link.title }}">{{ link.title | slice: 0, 1 }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="site-footer__bottom section-shell">
+    <p>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</p>
+    <p>{{ powered_by_link }}</p>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Premium footer",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "navigation_menu",
+      "label": "Navigation menu"
+    },
+    {
+      "type": "link_list",
+      "id": "customer_care_menu",
+      "label": "Customer care menu"
+    },
+    {
+      "type": "link_list",
+      "id": "social_menu",
+      "label": "Social menu"
+    }
+  ]
+}
+{% endschema %}

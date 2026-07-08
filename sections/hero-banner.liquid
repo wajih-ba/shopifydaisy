@@ -1,0 +1,188 @@
+{% liquid
+  assign overlay_opacity = section.settings.overlay_opacity | times: 0.01
+%}
+
+<section class="hero-banner full-width" style="--hero-overlay-opacity: {{ overlay_opacity }};" data-reveal>
+  <div class="hero-banner__media media-zoom" data-parallax>
+    {% if section.settings.image != blank %}
+      {% if section.settings.mobile_image != blank %}
+        <picture>
+          <source media="(max-width: 749px)" srcset="{{ section.settings.mobile_image | image_url: width: 1200 }}">
+          {{
+            section.settings.image
+            | image_url: width: 2400
+            | image_tag:
+              loading: 'eager',
+              fetchpriority: 'high',
+              widths: '900, 1200, 1600, 2000, 2400',
+              class: 'hero-banner__image',
+              alt: section.settings.image.alt
+          }}
+        </picture>
+      {% else %}
+        {{
+          section.settings.image
+          | image_url: width: 2400
+          | image_tag:
+            loading: 'eager',
+            fetchpriority: 'high',
+            widths: '900, 1200, 1600, 2000, 2400',
+            class: 'hero-banner__image',
+            alt: section.settings.image.alt
+        }}
+      {% endif %}
+    {% endif %}
+    <div class="hero-banner__overlay"></div>
+  </div>
+
+  <div class="hero-banner__content section-shell">
+    <div class="hero-banner__copy glass-panel glass-shine hero-banner__copy--{{ section.settings.text_alignment }}">
+      {% if section.settings.eyebrow != blank %}
+        <p class="eyebrow">{{ section.settings.eyebrow }}</p>
+      {% endif %}
+      <h1 class="section-heading hero-banner__heading">{{ section.settings.heading }}</h1>
+      {% if section.settings.subheading != blank %}
+        <p class="hero-banner__subheading">{{ section.settings.subheading }}</p>
+      {% endif %}
+      <div class="hero-banner__actions">
+        {% if section.settings.button_label != blank and section.settings.button_link != blank %}
+          {% render 'button', label: section.settings.button_label, href: section.settings.button_link, style: 'primary', class: 'hero-banner__button' %}
+        {% endif %}
+        {% if section.settings.secondary_button_label != blank and section.settings.secondary_button_link != blank %}
+          {% render 'button', label: section.settings.secondary_button_label, href: section.settings.secondary_button_link, style: 'secondary', class: 'hero-banner__button' %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .hero-banner {
+    position: relative;
+    min-height: calc(100svh - var(--header-height));
+    display: grid;
+    align-items: stretch;
+  }
+
+  .hero-banner__media,
+  .hero-banner__media picture,
+  .hero-banner__image,
+  .hero-banner__overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-banner__image {
+    object-fit: cover;
+  }
+
+  .hero-banner__overlay {
+    background:
+      linear-gradient(180deg, rgba(26, 26, 26, 0.14), rgba(26, 26, 26, var(--hero-overlay-opacity))),
+      linear-gradient(90deg, rgba(26, 26, 26, 0.16), rgba(26, 26, 26, 0.04));
+  }
+
+  .hero-banner__content {
+    position: relative;
+    z-index: 1;
+    min-height: calc(100svh - var(--header-height));
+    display: grid;
+    align-items: center;
+    padding-block: clamp(5rem, 12vw, 9rem);
+  }
+
+  .hero-banner__copy {
+    display: grid;
+    gap: 1.2rem;
+    max-width: 42rem;
+    color: var(--color-foreground);
+    padding: clamp(1.4rem, 3vw, 2.2rem);
+    border-radius: 28px;
+  }
+
+  .hero-banner__copy--center {
+    justify-self: center;
+    text-align: center;
+  }
+
+  .hero-banner__copy--left {
+    justify-self: start;
+    text-align: left;
+  }
+
+  .hero-banner__copy--right {
+    justify-self: end;
+    text-align: right;
+  }
+
+  .hero-banner__heading {
+    color: inherit;
+    font-size: clamp(2.75rem, 7vw, 4.75rem);
+  }
+
+  .hero-banner__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .hero-banner__subheading {
+    font-size: clamp(1.05rem, 2vw, 1.2rem);
+    line-height: 1.8;
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+
+  @media (max-width: 749px) {
+    .hero-banner__copy {
+      max-width: 100%;
+    }
+
+    .hero-banner__subheading {
+      max-width: 28rem;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Hero banner",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Desktop image" },
+    { "type": "image_picker", "id": "mobile_image", "label": "Mobile image" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "DaisyXO" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Modern Lifestyle Essentials" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading", "default": "Curated fashion, elevated basics, and soft statement pieces designed for an editorial wardrobe." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop Collection" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "text", "id": "secondary_button_label", "label": "Secondary button label", "default": "Style Journal" },
+    { "type": "url", "id": "secondary_button_link", "label": "Secondary button link" },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "label": "Overlay opacity",
+      "default": 25
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "default": "center",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    }
+  ],
+  "presets": [
+    { "name": "Hero banner" }
+  ]
+}
+{% endschema %}

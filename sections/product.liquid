@@ -1,0 +1,298 @@
+{% liquid
+  assign current_variant = product.selected_or_first_available_variant
+%}
+
+<section class="editorial-section full-width product-page" data-reveal>
+  <div class="section-shell product-page__layout">
+    <div class="product-page__gallery">
+      {% for media in product.media %}
+        {% assign media_loading = 'lazy' %}
+        {% if forloop.first %}
+          {% assign media_loading = 'eager' %}
+        {% endif %}
+
+        <figure class="product-page__media media-zoom" id="ProductMedia-{{ section.id }}-{{ forloop.index }}">
+          {% if media.media_type == 'image' %}
+            {{
+              media
+              | image_url: width: 1800
+              | image_tag:
+                loading: media_loading,
+                widths: '540, 720, 960, 1200, 1800',
+                class: 'product-page__image',
+                alt: media.alt
+            }}
+          {% else %}
+            {{ media | media_tag: image_size: '1200x' }}
+          {% endif %}
+        </figure>
+      {% endfor %}
+
+      {% if product.media.size == 0 and product.featured_image != blank %}
+        <figure class="product-page__media media-zoom">
+          {{
+            product.featured_image
+            | image_url: width: 1800
+            | image_tag:
+              loading: 'eager',
+              widths: '540, 720, 960, 1200, 1800',
+              class: 'product-page__image',
+              alt: product.featured_image.alt
+          }}
+        </figure>
+      {% endif %}
+    </div>
+
+    <aside class="product-page__summary">
+      <div class="product-page__sticky">
+        {% if product.vendor != blank %}
+          <p class="eyebrow">{{ product.vendor }}</p>
+        {% endif %}
+        <h1 class="section-heading product-page__title">{{ product.title }}</h1>
+        <p class="price product-page__price">{{ current_variant.price | money }}</p>
+
+        {% if product.description != blank %}
+          <details class="product-page__accordion glass-panel glass-shine" open>
+            <summary>About the piece</summary>
+            <div class="product-page__description section-copy">{{ product.description }}</div>
+          </details>
+        {% endif %}
+
+        {% form 'product', product, class: 'product-page__form' %}
+          <fieldset class="field-group">
+            <legend class="field-group__label">Variant</legend>
+            <div class="product-page__variant-chips">
+              {% for variant in product.variants %}
+                <input
+                  class="product-page__variant-input"
+                  type="radio"
+                  id="VariantSelect-{{ section.id }}-{{ variant.id }}"
+                  name="id"
+                  value="{{ variant.id }}"
+                  {% if variant == current_variant %}checked{% endif %}
+                  {% unless variant.available %}disabled{% endunless %}
+                >
+                <label class="product-page__chip" for="VariantSelect-{{ section.id }}-{{ variant.id }}">
+                  {{ variant.title }}
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+
+          <div class="field-group">
+            <label for="Quantity-{{ section.id }}">Quantity</label>
+            <input id="Quantity-{{ section.id }}" class="product-page__quantity" type="number" name="quantity" min="1" value="1">
+          </div>
+
+          <div class="product-page__actions">
+            {% if current_variant.available %}
+              {% render 'button', label: 'Add to cart', type: 'submit' %}
+            {% else %}
+              <button class="btn btn--primary" type="button" disabled>Sold out</button>
+            {% endif %}
+            {{ form | payment_button }}
+          </div>
+        {% endform %}
+
+        <details class="product-page__accordion glass-panel glass-shine">
+          <summary>Shipping information</summary>
+          <div class="section-copy">{{ section.settings.shipping_text }}</div>
+        </details>
+
+        <details class="product-page__accordion glass-panel glass-shine">
+          <summary>Styling notes</summary>
+          <div class="section-copy">
+            <p>Designed for an editorial wardrobe, with soft layering and refined proportions that move from day to night.</p>
+          </div>
+        </details>
+
+        {% if product.media.size > 1 %}
+          <div class="product-page__thumbnails" aria-label="Product images">
+            {% for media in product.media %}
+              <a href="#ProductMedia-{{ section.id }}-{{ forloop.index }}" class="product-page__thumbnail media-zoom">
+                {% if media.media_type == 'image' %}
+                  {{
+                    media
+                    | image_url: width: 240
+                    | image_tag:
+                      loading: 'lazy',
+                      widths: '120, 180, 240',
+                      class: 'product-page__thumbnail-image',
+                      alt: media.alt
+                  }}
+                {% endif %}
+              </a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+</section>
+
+{% stylesheet %}
+  .product-page__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  .product-page__gallery {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .product-page__media {
+    aspect-ratio: 4 / 5;
+    background: var(--color-surface);
+    scroll-margin-top: calc(var(--header-height) + 1rem);
+  }
+
+  .product-page__image,
+  .product-page__media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .product-page__summary {
+    position: relative;
+  }
+
+  .product-page__sticky {
+    position: sticky;
+    top: calc(var(--header-height) + 1.5rem);
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .product-page__title {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .product-page__actions {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .product-page__accordion {
+    border-radius: 24px;
+    padding: 1rem 1.1rem;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .product-page__accordion summary {
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-primary--family);
+    font-size: 1.2rem;
+  }
+
+  .product-page__accordion summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .product-page__variant-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .product-page__variant-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .product-page__chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.8rem;
+    padding: 0.7rem 1rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    transition: transform 240ms cubic-bezier(.22,.61,.36,1), background-color 240ms cubic-bezier(.22,.61,.36,1);
+  }
+
+  .product-page__variant-input:checked + .product-page__chip {
+    background: rgba(26, 26, 26, 0.9);
+    color: var(--color-background);
+  }
+
+  .product-page__variant-input:focus-visible + .product-page__chip {
+    box-shadow: 0 0 0 4px rgba(216, 167, 167, 0.16);
+  }
+
+  .product-page__chip:hover {
+    transform: translateY(-1px);
+  }
+
+  .product-page__quantity {
+    max-width: 11rem;
+    border-radius: 999px;
+  }
+
+  .product-page__shipping,
+  .product-page__description {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .product-page__subheading {
+    font-family: var(--font-primary--family);
+    font-size: 1.35rem;
+    letter-spacing: -0.03em;
+  }
+
+  .product-page__thumbnails {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .product-page__thumbnail {
+    aspect-ratio: 1;
+    border-radius: 1rem;
+    overflow: hidden;
+    background: var(--color-surface);
+  }
+
+  .product-page__thumbnail-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (max-width: 900px) {
+    .product-page__layout {
+      grid-template-columns: 1fr;
+    }
+
+    .product-page__sticky {
+      position: static;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Product",
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "shipping_text",
+      "label": "Shipping text",
+      "default": "<p>Orders are carefully packed and shipped from our boutique studio. Standard processing times and delivery details can be customized in the Theme Editor.</p>"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}
